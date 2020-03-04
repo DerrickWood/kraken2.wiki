@@ -24,7 +24,9 @@ The following tools are compatible with both Kraken 1 and Kraken 2. Both tools a
 
 # AUTHORS/CONTRIBUTORS
 Derrick Wood
+
 [Jennifer Lu](http://ccb.jhu.edu/people/jennifer.lu/)
+
 [Ben Langmead](http://www.langmead-lab.org/)
 
 For technical issues, bug reports, and code contributions, please submit a [github issue](https://github.com/DerrickWood/kraken2/issues)
