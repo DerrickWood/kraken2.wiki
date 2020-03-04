@@ -30,4 +30,5 @@ Derrick Wood
 [Ben Langmead](http://www.langmead-lab.org/)
 
 For technical issues, bug reports, and code contributions, please submit a [github issue](https://github.com/DerrickWood/kraken2/issues)
+
 Page Updated: 2020/03/04
