@@ -447,15 +447,12 @@ To build a custom database:
     - `protozoa`: RefSeq complete protozoan genomes/proteins
     - `nr`: NCBI non-redundant protein database
     - `nt`: NCBI non-redundant nucleotide database
-    - `env_nr`: NCBI non-redundant protein database with sequences from
-      large environmental sequencing projects
-    - `env_nt`: NCBI non-redundant nucleotide database with sequences from
-      large environmental sequencing projects
     - `UniVec`: NCBI-supplied database of vector, adapter, linker, and
       primer sequences that may be contaminating sequencing projects and/or
       assemblies
     - `UniVec_Core`: A subset of UniVec chosen to minimize false positive
       hits to the vector database
+    - `env_nr` and `env_nt` are no longer supported by NCBI and therefore are no longer available for download.
 
     To download and install any one of these, use the `--download-library`
     switch, e.g.:
@@ -473,7 +470,7 @@ To build a custom database:
     be used after downloading these libraries to actually build the database,
     however.
 
-    (Note that downloading `nr` or `env_nr` require use of the `--protein`
+    (Note that downloading `nr` requires use of the `--protein`
       option, and that `UniVec` and `UniVec_Core` are incompatible with
       the `--protein` option.)
 
