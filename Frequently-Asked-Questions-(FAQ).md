@@ -8,13 +8,13 @@ When submitting a github issue, specify
 **Note:** Use of any older `kraken2` versions may contain bugs that were addressed in the newest version. If you are working with an older version, first download the newest code to test. 
 
 # Downloading Databases
-**"rsync: failed to connect" error**
+* **"rsync: failed to connect" error**
 Please add the `--use-ftp` argument to your `kraken2-build` command. 
-**Masking step is slow**
+* **Masking step is slow**
 Currently, masking is single-threaded, using NCBI's `dustmasker` (or for protein dbs `segmasker`). While other steps of the build process are multi-threaded, we currently do not provide multi-threading masking. 
 
 # Building Databases
-**build_db: OMP only wants you to use 4 threads**
+* **build_db: OMP only wants you to use 4 threads**
 The `kraken2-build` script detects how many threads your system can use. If you try to specify more threads than available, this error will print and the build will stop. Rerun your `kraken2-build` command using the number of threads OMP detected. 
 
 # Classification 
