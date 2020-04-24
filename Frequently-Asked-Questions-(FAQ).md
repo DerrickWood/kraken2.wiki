@@ -7,6 +7,10 @@ When submitting a github issue, specify
 
 **Note:** Use of any older `kraken2` versions may contain bugs that were addressed in the newest version. If you are working with an older version, first download the newest code to test. 
 
+_Updated: 04/24/2020 (page still in progress)_
+***
+
+
 # Downloading Databases
 * **"rsync: failed to connect" error**
 Please add the `--use-ftp` argument to your `kraken2-build` command. 
