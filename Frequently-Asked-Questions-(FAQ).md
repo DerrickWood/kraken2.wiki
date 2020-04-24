@@ -12,13 +12,13 @@ _Updated: 04/24/2020 (page still in progress)_
 
 
 # Downloading Databases
-* **"rsync: failed to connect" error: **
+* **"rsync: failed to connect" error:**
 Please add the `--use-ftp` argument to your `kraken2-build` command. 
-* **Why is the masking step slow? : **
+* **Why is the masking step slow? :**
 Currently, masking is single-threaded, using NCBI's `dustmasker` (or for protein dbs `segmasker`). While other steps of the build process are multi-threaded, we currently do not provide multi-threading masking. 
 
 # Building Databases
-* **"build_db: OMP only wants you to use 4 threads" error: **
+* **"build_db: OMP only wants you to use 4 threads" error:**
 The `kraken2-build` script detects how many threads your system can use. If you try to specify more threads than available, this error will print and the build will stop. Rerun your `kraken2-build` command using the number of threads OMP detected. 
 
 # Classification 
