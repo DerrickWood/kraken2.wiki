@@ -1,3 +1,20 @@
+Table of Contents
+=================
+1. [Introduction](#introduction)
+2. [System Requirements](#system-requirements)
+3. [Installation](#installation) 
+4. [Kraken 2 Database Structure](#kraken-2-databases)
+5. [Standard Kraken 2 Database](#standard-kraken-2-database)
+6. [Classification Command Line](#classification)
+7. [Output Formats](#output-formats)
+8. [Translated Search](#translated-search)
+9. [Custom Databases](#custom-databases)
+10. [Masking Low-Complexity Sequences](#masking-of-low-complexity-sequences)
+11. [Special Databases](#special-databases)
+12. [Confidence Scoring](#confidence-scoring)
+13. [Inspecting Kraken 2 Databases](#inspecting-a-kraken-2-databases-contents)
+14. [Kraken 2 Environment Variables](#kraken-2-environment-variables)
+
 Introduction
 ============
 
