@@ -1,8 +1,15 @@
-Bracken: abundance estimation from Kraken
-https://github.com/jenniferlu717/Bracken/
+# Bracken
+* **Website:** [https://github.com/jenniferlu717/Bracken/](https://github.com/jenniferlu717/Bracken/)
+* **Function:** Abundance estimation from Kraken
 
-KrakenTools: extract classified sequences for specific taxids, convert KrakenReport to Krona-compatible text file 
-https://github.com/jenniferlu717/KrakenTools/
+# KrakenTools
+* **Website:** [https://github.com/jenniferlu717/KrakenTools/](https://github.com/jenniferlu717/KrakenTools/)
+* **Functions:**
+    1. Extract classified sequences for specific taxids
+    2. Convert KrakenReport to Krona-compatible text file 
 
-Pavian: visualize Kraken reports, compare multiple samples
-https://github.com/fbreitwieser/pavian
+# Pavian
+* **Website:** [https://github.com/fbreitwieser/pavian](https://github.com/fbreitwieser/pavian)
+* **Functions:**
+    1. Visualize Kraken reports
+    2. Compare multiple samples
