@@ -25,17 +25,17 @@ to query a database.  That database maps $k$-mers to the lowest
 common ancestor (LCA) of all genomes known to contain a given $k$-mer.
 
 The first version of [Kraken] used a large indexed and sorted list of
-$k$-mer/LCA pairs as its database.  While fast, the large memory
+_k_-mer/LCA pairs as its database.  While fast, the large memory
 requirements posed some problems for users, and so Kraken 2 was
 created to provide a solution to those problems.
 
 [Kraken 2] differs from Kraken 1 in several important ways:
 
-1. Only minimizers of the $k$-mers in the query sequences are used
+1. Only minimizers of the _k_-mers in the query sequences are used
 as database queries.  Similarly, only minimizers of the $k$-mers in
 the reference sequences in the database's genomic library are stored
 in the database.  We will also refer to the minimizers as $\ell$-mers,
-where $\ell \leq k$.  All $k$-mers are considered to have the same LCA
+where $\ell \leq k$.  All _k_-mers are considered to have the same LCA
 as their minimizer's database LCA value.
 2. Kraken 2 uses a compact hash table that is a probabilistic data
 structure.  This means that occasionally, database queries will fail
