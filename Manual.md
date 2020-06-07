@@ -19,10 +19,10 @@ Introduction
 ============
 
 Kraken is a taxonomic sequence classifier that assigns taxonomic
-labels to DNA sequences.  Kraken examines the $k$-mers within
-a query sequence and uses the information within those $k$-mers
-to query a database.  That database maps $k$-mers to the lowest
-common ancestor (LCA) of all genomes known to contain a given $k$-mer.
+labels to DNA sequences.  Kraken examines the _k_-mers within
+a query sequence and uses the information within those _k_-mers
+to query a database.  That database maps _k_-mers to the lowest
+common ancestor (LCA) of all genomes known to contain a given _k_-mer.
 
 The first version of [Kraken] used a large indexed and sorted list of
 _k_-mer/LCA pairs as its database.  While fast, the large memory
@@ -32,10 +32,10 @@ created to provide a solution to those problems.
 [Kraken 2] differs from Kraken 1 in several important ways:
 
 1. Only minimizers of the _k_-mers in the query sequences are used
-as database queries.  Similarly, only minimizers of the $k$-mers in
+as database queries.  Similarly, only minimizers of the _k_-mers in
 the reference sequences in the database's genomic library are stored
-in the database.  We will also refer to the minimizers as $\ell$-mers,
-where $\ell \leq k$.  All _k_-mers are considered to have the same LCA
+in the database.  We will also refer to the minimizers as _l_-mers,
+where _l_ <= _k_.  All _k_-mers are considered to have the same LCA
 as their minimizer's database LCA value.
 2. Kraken 2 uses a compact hash table that is a probabilistic data
 structure.  This means that occasionally, database queries will fail
@@ -55,9 +55,9 @@ minimizers to improve classification accuracy.
 not based on NCBI's taxonomy.  These are currently limited to
 three popular 16S databases.
 
-Because Kraken 2 only stores minimizers in its hash table, and $k$ can be
-much larger than $\ell$, only a small percentage
-of the possible $\ell$-mers in a genomic library are actually deposited in
+Because Kraken 2 only stores minimizers in its hash table, and _k_ can be
+much larger than _l_, only a small percentage
+of the possible _l_-mers in a genomic library are actually deposited in
 the database.  This creates a situation similar to the Kraken 1 "MiniKraken"
 databases; however, preliminary testing has shown the accuracy of a reduced
 Kraken 2 database to be quite similar to the full-sized Kraken 2 database,
@@ -105,7 +105,7 @@ System Requirements
     programs and development libraries available either by default or
     via package download.
 
-    Unlike Kraken 1, Kraken 2 does not use an external $k$-mer counter.
+    Unlike Kraken 1, Kraken 2 does not use an external _k_-mer counter.
     However, by default, Kraken 2 will attempt to use the `dustmasker` or
     `segmasker` programs provided as part of NCBI's BLAST suite to mask
     low-complexity regions (see [Masking of Low-complexity Sequences]).
@@ -137,7 +137,7 @@ System Requirements
 * **MiniKraken**: At present, users with low-memory computing environments
     can replicate the "MiniKraken" functionality of Kraken 1 in two ways:
     first, by increasing
-    the value of $k$ with respect to $\ell$ (using the `--kmer-len` and
+    the value of _k_ with respect to _l_ (using the `--kmer-len` and
     `--minimizer-len` options to `kraken2-build`); and secondly, through
     downsampling of minimizers (from both the database and query sequences)
     using a hash function.  This second option is performed if
@@ -234,7 +234,7 @@ over the contents of the reference library:
   1. **Estimation** of the capacity needed in the Kraken 2 compact hash table.
      This uses a low-memory method to reliably estimate the number of
      minimizers present in the reference library given the selected parameters
-     $k$ and $\ell$.
+     _k_ and _l_.
   2. **Population** of the hash table (and conversion of the taxonomy to an
      internal format).  This step is a second pass over the reference library
      to find minimizers and then place them in the database.
@@ -245,8 +245,8 @@ during library downloading.)
 
 Unlike Kraken 1's build process, Kraken 2 does not perform checkpointing
 after the estimation step.  This is because the estimation step is dependent
-on the selected $k$ and $\ell$ values, and if the population step fails, it is
-likely because $k$ needs to be increased (reducing the overall memory
+on the selected _k_ and _l_ values, and if the population step fails, it is
+likely because _k_ needs to be increased (reducing the overall memory
 requirements).
 
 
@@ -268,7 +268,7 @@ The `kraken2` program allows several different options:
 * **Multithreading**: Use the `--threads NUM` switch to use multiple
     threads.
 
-* **Quick operation**: Rather than searching all $\ell$-mers in a sequence,
+* **Quick operation**: Rather than searching all _l_-mers in a sequence,
     stop classification after the first database hit; use `--quick`
     to enable this mode.
 
@@ -339,14 +339,14 @@ contain five tab-delimited fields; from left to right, they are:
 4. The length of the sequence in bp.  In the case of paired read data,
    this will be a string containing the lengths of the two sequences in
    bp, separated by a pipe character, e.g. "98|94".
-5. A space-delimited list indicating the LCA mapping of each $k$-mer in
+5. A space-delimited list indicating the LCA mapping of each _k_-mer in
    the sequence(s).  For example, "562:13 561:4 A:31 0:1 562:3" would
    indicate that:
-     - the first 13 $k$-mers mapped to taxonomy ID #562
-     - the next 4 $k$-mers mapped to taxonomy ID #561
-     - the next 31 $k$-mers contained an ambiguous nucleotide
-     - the next $k$-mer was not in the database
-     - the last 3 $k$-mers mapped to taxonomy ID #562
+     - the first 13 _k_-mers mapped to taxonomy ID #562
+     - the next 4 _k_-mers mapped to taxonomy ID #561
+     - the next 31 _k_-mers contained an ambiguous nucleotide
+     - the next _k_-mer was not in the database
+     - the last 3 _k_-mers mapped to taxonomy ID #562
 
    Note that paired read data will contain a "`|:|`" token in this list
    to indicate the end of one read and the beginning of another.
@@ -542,25 +542,25 @@ To build a custom database:
 
    The `--threads` option is also helpful here to reduce build time.
 
-   By default, the values of $k$ and $\ell$ are 35 and 31, respectively (or
+   By default, the values of _k_ and _l_ are 35 and 31, respectively (or
    15 and 12 for protein databases).  These values can be explicitly set
    with the `--kmer-len` and `minimizer-len` options, however.  Note that
    the minimizer length must be no more than 31 for nucleotide databases,
-   and 15 for protein databases.  Additionally, the minimizer length $\ell$
-   must be no more than the $k$-mer length.  There is no upper bound on
-   the value of $k$, but sequences less than $k$ bp in length cannot be
+   and 15 for protein databases.  Additionally, the minimizer length _l_
+   must be no more than the _k_-mer length.  There is no upper bound on
+   the value of _k_, but sequences less than _k_ bp in length cannot be
    classified.
 
    Kraken 2 also utilizes a simple spaced seed approach to increase
-   accuracy.  A number $s$ < $\ell$/4 can be chosen, and $s$ positions
+   accuracy.  A number _s_ < _l_/4 can be chosen, and _s_ positions
    in the minimizer will be masked out during all comparisons.
    Masked positions are chosen to alternate from the second-to-last
-   position in the minimizer; e.g., $s$ = 5 and $\ell$ = 31 will result
+   position in the minimizer; e.g., _s_ = 5 and _l_ = 31 will result
    in masking out the 0 positions shown here:
 
        111 1111 1111 1111 1111 1101 0101 0101
 
-   By default, $s$ = 7 for nucleotide databases, and $s$ = 0 for
+   By default, _s_ = 7 for nucleotide databases, and _k_ = 0 for
    protein databases.  This can be changed using the `--minimizer-spaces`
    option along with the `--build` task of `kraken2-build`.
 
@@ -653,23 +653,23 @@ threshold.  If a label at the root of the taxonomic tree would not have
 a score exceeding the threshold, the sequence is called unclassified by
 Kraken 2 when this threshold is applied.
 
-A sequence label's score is a fraction $C$/$Q$, where $C$ is the number of
-$k$-mers mapped to LCA values in the clade rooted at the label, and $Q$ is the
-number of $k$-mers in the sequence that lack an ambiguous nucleotide (i.e.,
+A sequence label's score is a fraction _C_/_Q_, where _C_ is the number of
+_k_-mers mapped to LCA values in the clade rooted at the label, and _Q_ is the
+number of _k_-mers in the sequence that lack an ambiguous nucleotide (i.e.,
 they were queried against the database).  Consider the example of the
 LCA mappings in Kraken 2's output given earlier:
 
 "562:13 561:4 A:31 0:1 562:3" would indicate that:
 
-* the first 13 $k$-mers mapped to taxonomy ID #562
-* the next 4 $k$-mers mapped to taxonomy ID #561
-* the next 31 $k$-mers contained an ambiguous nucleotide
-* the next $k$-mer was not in the database
-* the last 3 $k$-mers mapped to taxonomy ID #562
+* the first 13 _k_-mers mapped to taxonomy ID #562
+* the next 4 _k_-mers mapped to taxonomy ID #561
+* the next 31 _k_-mers contained an ambiguous nucleotide
+* the next _k_-mer was not in the database
+* the last 3 _k_-mers mapped to taxonomy ID #562
 
 In this case, ID #561 is the parent node of #562.  Here, a label of #562
-for this sequence would have a score of $C$/$Q$ = (13+3)/(13+4+1+3) = 16/21.
-A label of #561 would have a score of $C$/$Q$ = (13+4+3)/(13+4+1+3) = 20/21.
+for this sequence would have a score of _C_/_Q_ = (13+3)/(13+4+1+3) = 16/21.
+A label of #561 would have a score of _C_/_Q_ = (13+4+3)/(13+4+1+3) = 20/21.
 If a user specified a `--confidence` threshold over 16/21, the classifier
 would adjust the original label from #562 to #561; if the threshold was
 greater than 20/21, the sequence would become unclassified.
