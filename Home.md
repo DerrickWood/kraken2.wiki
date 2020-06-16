@@ -7,7 +7,7 @@ Welcome to the Kraken 2 Wiki Page.
 4. [FAQ](https://github.com/DerrickWood/kraken2/wiki/FAQ)
 5. [Related tools](https://github.com/DerrickWood/kraken2/wiki/Related-Tools-for-Downstream-Analysis)
 
-# AUTHORS/CONTRIBUTORS
+# Authors/Contributors
 Derrick Wood
 
 [Jennifer Lu](http://ccb.jhu.edu/people/jennifer.lu/)
