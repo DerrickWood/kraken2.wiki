@@ -5,20 +5,43 @@ When submitting a github issue, specify
 2) the database being used
 3) the `kraken2` version. 
 
+For github issues, it may also be helpful to provide the output of `kraken2-inspect`:
+`kraken2-inspect --db MYDB > k2inspect_output.txt `
+
 **Note:** Use of any older `kraken2` versions may contain bugs that were addressed in the newest version. If you are working with an older version, first download the newest code to test. 
 
-_Updated: 04/24/2020 (page still in progress)_
+_Updated: 06/16/2020 (page in progress)_
 ***
 
+# Table of Contents
+1. [**Installation FAQ**](#installation-faq)
+2. [**Downloads FAQ**](#downloads-faq)
+    * ["rsync: failed to connect" error](#rsync-failed-to-connect-error) 
+    * [Why is the masking step slow?](#why-is-the-masking-step-slow)
+3. [**kraken2-build FAQ**](#kraken2-build-faq)
+    * [build_db: OMP error](#build-db-OMP-error)
+4. [**kraken2 FAQ**](#kraken2-FAQ)
 
-# Downloading Databases
-* **"rsync: failed to connect" error:**
-Please add the `--use-ftp` argument to your `kraken2-build` command. 
-* **Why is the masking step slow? :**
+# Installation FAQ
+# Downloads FAQ
+### "rsync: failed to connect" error
+
+What is causing this error message? 
+1. The ncbi website is having problems
+2. rsync is not available for your server
+
+How do I fix this? 
+1. Please add the `--use-ftp` argument to your `kraken2-build` command. 
+
+### Why is the masking step slow? 
 Currently, masking is single-threaded, using NCBI's `dustmasker` (or for protein dbs `segmasker`). While other steps of the build process are multi-threaded, we currently do not provide multi-threading masking. 
 
-# Building Databases
-* **"build_db: OMP only wants you to use 4 threads" error:**
-The `kraken2-build` script detects how many threads your system can use. If you try to specify more threads than available, this error will print and the build will stop. Rerun your `kraken2-build` command using the number of threads OMP detected. 
+# kraken2-build FAQ 
+### "build_db: OMP error: 
+**Error Message:** "build_db: OMP only wants you to use 4 threads" 
 
-# Classification 
+The `kraken2-build` script detects how many threads your system can use. If you try to specify more threads than available, this error will print and the build will stop. 
+
+**Fix:** Rerun your `kraken2-build` command using the number of threads OMP detected. 
+
+# kraken2 FAQ  
