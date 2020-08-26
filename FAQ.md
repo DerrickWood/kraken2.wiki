@@ -17,7 +17,7 @@ _Updated: 06/16/2020 (page in progress)_
 1. [**Installation FAQ**](#installation-faq)
 2. [**Downloads FAQ**](#downloads-faq)
     * ["rsync: failed to connect" error](#rsync-failed-to-connect-error) 
-    *[rsync_from_ncbi.pl: unexpected FTP path (new server?) for na](#rsync_from_ncbipl-unexpected-ftp-path-new-server-for-na)
+    * [rsync_from_ncbi.pl: unexpected FTP path (new server?) for na](#rsync_from_ncbipl-unexpected-ftp-path-new-server-for-na)
     * [Why is the masking step slow?](#why-is-the-masking-step-slow)
 3. [**kraken2-build FAQ**](#kraken2-build-faq)
     * [build_db: OMP error](#build-db-OMP-error)
