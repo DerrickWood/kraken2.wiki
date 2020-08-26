@@ -33,6 +33,12 @@ What is causing this error message?
 How do I fix this? 
 1. Please add the `--use-ftp` argument to your `kraken2-build` command. 
 
+### rsync_from_ncbi.pl: unexpected FTP path (new server?) for na
+Sometimes, NCBI releases assembly summaries that have na for FTP path instead of an actual FTP path. As we have yet to modify the download scripts to catch this error, a temporary workaround is as follows:
+`awk -v FS='\t' '$20 != "na" {print $0}' assembly_summary.txt > new_assembly_summary.txt`
+`cp new_assembly_summary.txt assembly_summary.txt`
+(Credit to [@alxsimon](https://github.com/alxsimon))
+
 ### Why is the masking step slow? 
 Currently, masking is single-threaded, using NCBI's `dustmasker` (or for protein dbs `segmasker`). While other steps of the build process are multi-threaded, we currently do not provide multi-threading masking. 
 
