@@ -10,7 +10,7 @@ For github issues, it may also be helpful to provide the output of `kraken2-insp
 
 **Note:** Use of any older `kraken2` versions may contain bugs that were addressed in the newest version. If you are working with an older version, first download the newest code to test. 
 
-_Updated: 06/16/2020 (page in progress)_
+_Updated: 08/07/2023 (page in progress)_
 ***
 
 # Table of Contents
@@ -52,3 +52,15 @@ The `kraken2-build` script detects how many threads your system can use. If you 
 **Fix:** Rerun your `kraken2-build` command using the number of threads OMP detected. 
 
 # kraken2 FAQ  
+### Database selection 
+We provide a number of [pre-built Kraken2 databases]( https://benlangmead.github.io/aws-indexes/k2 ). Users should select a database based on the sample and computational resources available. 
+
+Users cannot add genomes to any of the pre-built databases as the whole database would need to be rebuilt. 
+
+### Confidence Score
+The authors of Kraken2 use the default confidence score of 0 for our own projects, preferring to use the minimizer score for elimination of potential contamination. However, a confidence score may be useful depending on the use case. Please see [Wright et al.](https://doi.org/10.1099/mgen.0.000949.) for more details: 
+ 
+* Wright, Robyn J., Andrè M. Comeau, and Morgan G. I. Langille. 2023. “From Defaults to Databases: Parameter and Database Choice Dramatically Impact the Performance of Metagenomic Taxonomic Classification Tools.” Microbial Genomics 9 (3). https://doi.org/10.1099/mgen.0.000949.
+
+This paper is an independent study of the accuracy of Kraken2 and MetaPhlAn3 using various databases and parameters. 
+
