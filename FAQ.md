@@ -57,5 +57,12 @@ We provide a number of [pre-built Kraken2 databases]( https://benlangmead.github
 
 Users cannot add genomes to any of the pre-built databases as the whole database would need to be rebuilt. 
 
+### Confidence Score
+The authors of Kraken2 use the default confidence score of 0 for our own projects, preferring to use the minimizer score for elimination of potential contamination. However, a confidence score may be useful depending on the use case. Please see [Wright et al.](https://doi.org/10.1099/mgen.0.000949.) for more details: 
+ 
+* Wright, Robyn J., Andrè M. Comeau, and Morgan G. I. Langille. 2023. “From Defaults to Databases: Parameter and Database Choice Dramatically Impact the Performance of Metagenomic Taxonomic Classification Tools.” Microbial Genomics 9 (3). https://doi.org/10.1099/mgen.0.000949.
+
+This paper is an independent study of the accuracy of Kraken2 and MetaPhlAn3 using various databases and parameters. 
+
 
 
