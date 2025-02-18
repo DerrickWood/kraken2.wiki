@@ -1,42 +1,24 @@
-Table of Contents
-=================
-1. [Introduction](#introduction)
-2. [System Requirements](#system-requirements)
-3. [Installation](#installation) 
-4. [Kraken 2 Database Structure](#kraken-2-databases)
-5. [Standard Kraken 2 Database](#standard-kraken-2-database)
-6. [Classification Command Line](#classification)
-7. [Output Formats](#output-formats)
-8. [Translated Search](#translated-search)
-9. [Custom Databases](#custom-databases)
-10. [Masking Low-Complexity Sequences](#masking-of-low-complexity-sequences)
-11. [Special Databases](#special-databases)
-12. [Confidence Scoring](#confidence-scoring)
-13. [Inspecting Kraken 2 Databases](#inspecting-a-kraken-2-databases-contents)
-14. [Distinct minimizer count information - KrakenUniq](#distinct-minimizer-count-information) 
-14. [Kraken 2 Environment Variables](#kraken-2-environment-variables)
-
 Introduction
 ============
 
 Kraken is a taxonomic sequence classifier that assigns taxonomic
-labels to DNA sequences.  Kraken examines the _k_-mers within
-a query sequence and uses the information within those _k_-mers
-to query a database.  That database maps _k_-mers to the lowest
-common ancestor (LCA) of all genomes known to contain a given _k_-mer.
+labels to DNA sequences.  Kraken examines the $k$-mers within
+a query sequence and uses the information within those $k$-mers
+to query a database.  That database maps $k$-mers to the lowest
+common ancestor (LCA) of all genomes known to contain a given $k$-mer.
 
 The first version of [Kraken] used a large indexed and sorted list of
-_k_-mer/LCA pairs as its database.  While fast, the large memory
+$k$-mer/LCA pairs as its database.  While fast, the large memory
 requirements posed some problems for users, and so Kraken 2 was
 created to provide a solution to those problems.
 
 [Kraken 2] differs from Kraken 1 in several important ways:
 
-1. Only minimizers of the _k_-mers in the query sequences are used
-as database queries.  Similarly, only minimizers of the _k_-mers in
+1. Only minimizers of the $k$-mers in the query sequences are used
+as database queries.  Similarly, only minimizers of the $k$-mers in
 the reference sequences in the database's genomic library are stored
-in the database.  We will also refer to the minimizers as _l_-mers,
-where _l_ <= _k_.  All _k_-mers are considered to have the same LCA
+in the database.  We will also refer to the minimizers as $\ell$-mers,
+where $\ell \leq k$.  All $k$-mers are considered to have the same LCA
 as their minimizer's database LCA value.
 2. Kraken 2 uses a compact hash table that is a probabilistic data
 structure.  This means that occasionally, database queries will fail
@@ -56,9 +38,9 @@ minimizers to improve classification accuracy.
 not based on NCBI's taxonomy.  These are currently limited to
 three popular 16S databases.
 
-Because Kraken 2 only stores minimizers in its hash table, and _k_ can be
-much larger than _l_, only a small percentage
-of the possible _l_-mers in a genomic library are actually deposited in
+Because Kraken 2 only stores minimizers in its hash table, and $k$ can be
+much larger than $\ell$, only a small percentage
+of the possible $\ell$-mers in a genomic library are actually deposited in
 the database.  This creates a situation similar to the Kraken 1 "MiniKraken"
 databases; however, preliminary testing has shown the accuracy of a reduced
 Kraken 2 database to be quite similar to the full-sized Kraken 2 database,
@@ -106,7 +88,7 @@ System Requirements
     programs and development libraries available either by default or
     via package download.
 
-    Unlike Kraken 1, Kraken 2 does not use an external _k_-mer counter.
+    Unlike Kraken 1, Kraken 2 does not use an external $k$-mer counter.
     However, by default, Kraken 2 will attempt to use the `dustmasker` or
     `segmasker` programs provided as part of NCBI's BLAST suite to mask
     low-complexity regions (see [Masking of Low-complexity Sequences]).
@@ -138,7 +120,7 @@ System Requirements
 * **MiniKraken**: At present, users with low-memory computing environments
     can replicate the "MiniKraken" functionality of Kraken 1 in two ways:
     first, by increasing
-    the value of _k_ with respect to _l_ (using the `--kmer-len` and
+    the value of $k$ with respect to $\ell$ (using the `--kmer-len` and
     `--minimizer-len` options to `kraken2-build`); and secondly, through
     downsampling of minimizers (from both the database and query sequences)
     using a hash function.  This second option is performed if
@@ -180,6 +162,317 @@ scripts into a directory found in your `PATH` variable (e.g., "`$HOME/bin`"):
 
 After installation, you're ready to either create or download a database.
 
+## Introducing `k2`
+
+`k2` is a new wrapper script that will eventually replace the Perl and Shell scripts that support the Kraken 2 binaries.
+`k2` supports all the command line options of the original scripts and adds some new features that will be documented below.
+We wrote `k2` to be a more portable and extensible replacement to the existing scripts. Portable because `k2` relies soley on the
+Python 3 standard library, and therefore has no need external utilities such as `find` or `rsync` whose command lines can differ
+between operating systems. Extensible because Python has a vast standard library that allows us to easily add new features
+without the need for external dependencies. For users concerned that `k2` will run slower or be less reliable without these
+external tools we have gone to great lengths to address such concerns.
+
+We know that downloading files from NCBI has been a major pain-point for most users. `k2` utlitizes HTTP for most of its downloading
+which is more reliable than FTP, multi-threading and multi-processing capabilities to speed up downloads,
+checksumming for fast resuming of failed downloads and automatically retries failed downloads.
+
+`k2` logs almost everything that it does making it easy for users to know exactly what is happening after issuing a command. We also
+provide progress bars where necessary so users can keep track of the progress of long running jobs. Logs are printed to `stderr`
+by default but can also be sent to a file using the `--log` option.
+
+Below is a synopsis of the sub-commands and options that `k2` supports. We will also highlight the differences of each mode from
+the original scripts.
+
+
+### build
+
+    k2 build --help
+
+    usage: k2 build [-h] --db PATHNAME
+                    [--standard | --special {greengenes,rdp,silva,gtdb}]
+                    [--gtdb-files GTDB_FILES [GTDB_FILES ...]] [--no-masking]
+                    [--masker-threads K2MASK_THREADS] [--kmer-len INT]
+                    [--minimizer-len INT] [--minimizer-spaces INT] [--threads INT]
+                    [--load-factor FLOAT (0,1]] [--fast-build]
+                    [--max-db-size SIZE] [--skip-maps] [--protein]
+                    [--block-size INT] [--sub-block-size INT]
+                    [--minimum-bits-for-taxid INT] [--log FILENAME]
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      --db PATHNAME         Pathname to database folder where building will take
+                            place.
+      --kmer-len INT        K-mer length in bp/aa
+      --minimizer-len INT   Minimizer length in bp/aa
+      --minimizer-spaces INT
+                            Number of characters in minimizer that are ignored in
+                            comparisons
+      --threads INT         Number of threads
+      --load-factor FLOAT (0,1]
+                            Proportion of the hash table to be populated (default:
+                            0.7)
+      --fast-build          Do not require database to be deterministically built
+                            when using multiple threads. This is faster, but does
+                            introduce variability in minimizer/LCA pairs.
+      --max-db-size SIZE    Maximum number of bytes for Kraken 2 hash table; if
+                            the estimator determines more would normally be
+                            needed, the reference library will be downsampled to
+                            fit
+      --skip-maps           Avoids downloading accession number to taxid maps
+      --protein             Build a protein database for translated search
+      --block-size INT      Read block size (default: 16384)
+      --sub-block-size INT  Read subblock size
+      --minimum-bits-for-taxid INT
+                            Bit storage requested for taxid
+      --log FILENAME        Specify a log file (default: stderr)
+
+    special:
+      --standard            Make standard database which includes: archaea,
+                            bacteria, human, plasmid, UniVec_Core, and viral.
+      --special {greengenes,rdp,silva,gtdb}
+                            Build special database. RDP is currently unavailable
+                            as URLs no longer work.
+      --gtdb-files GTDB_FILES [GTDB_FILES ...]
+                            A list of files or regex matching the files needed to
+                            build the special database.
+      --no-masking          Avoid masking low-complexity sequences prior to
+                            building database.
+      --masker-threads K2MASK_THREADS
+                            Number of threads used by k2mask during masking
+                            process (default: 4)
+
+The following changes have been made to special databases:
+
+-   **GTDB:** Support for building GTDB databases has been added. Files needed for the building the database can be specified using
+    `--gtdb-files` flag.
+-   **RDB:** RDB has been deprecated because the FTP server is no longer functional.
+-   **SILVA:** SILVA has been updated to the version of [138.2](https://ftp.arb-silva.de/release_138.2/)
+
+The `--max-db-size` option supports sizes as either integers or units of measurement such "10GiB", "4TB", "10 gebibytes", "4 terabytes".
+
+
+### inspect
+
+    k2 inspect --help
+
+    usage: k2 inspect [-h] --db PATHNAME [--threads THREADS] [--skip-counts]
+                      [--use-mpa-style] [--report-zero-counts] [--log FILENAME]
+                      [--output FILENAME] [--memory-mapping]
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      --db PATHNAME         Pathname to Kraken2 database
+      --threads THREADS     Number of threads
+      --skip-counts         Only print database summary statistics
+      --use-mpa-style       Format output like Kraken 1's kraken-mpa-report
+      --report-zero-counts  Report counts for ALL taxa, even if counts are zero
+      --log FILENAME        Specify a log filename (default: stderr)
+      --output FILENAME, --out FILENAME
+                            Write inspect output to FILENAME (default: stdout)
+      --memory-mapping      Avoids loading entire database into RAM
+
+Adds support of the `--memory-mapping` and `--threads` options which allows for faster inspection of large indexes.
+
+
+### classify
+
+    k2 classify --help
+
+    usage: k2 classify [-h] --db PATHNAME [--threads INT] [--quick]
+                       [--unclassified-out FILENAME] [--classified-out FILENAME]
+                       [--output FILENAME] [--confidence CONFIDENCE]
+                       [--minimum-base-quality INT] [--report REPORT]
+                       [--use-mpa-style] [--report-zero-counts]
+                       [--report-minimizer-data] [--memory-mapping]
+                       [--paired | --interleaved] [--use-names]
+                       [--minimum-hit-groups INT] [--log FILENAME]
+                       filenames [filenames ...]
+
+    positional arguments:
+      filenames             Filenames to be classified, supports bz2, gzip, and xz
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      --db PATHNAME         Pathname to Kraken2 database.
+      --threads INT         Number of threads
+      --quick               Quick operation (use first hit or hits)
+      --unclassified-out FILENAME
+                            Print unclassified sequences to filename
+      --classified-out FILENAME
+                            Print classified sequences to filename
+      --output FILENAME     Print output to file (default: stdout) "-" will
+                            suppress normal output
+      --confidence CONFIDENCE
+                            confidence score threshold (default: 0.0); must be in
+                            [0,1]
+      --minimum-base-quality INT
+                            Minimum base quality used in classification
+      --report REPORT       Print a report with aggregate counts/clade to file
+      --use-mpa-style       With --report, format report output like Kraken 1's
+                            kraken-mpa-report
+      --report-zero-counts  With --report, report counts for ALL taxa, even if
+                            counts are zero
+      --report-minimizer-data
+                            With --report, report minimizer and distinct minimizer
+                            count information in addition to normal Kraken report
+      --memory-mapping      Avoids loading entire database into RAM
+      --paired              The filenames provided have paired-end reads
+      --interleaved         The filenames provided have paired-end reads
+      --use-names           Print scientific names instead of just taxids
+      --minimum-hit-groups INT
+                            Minimum number of hit groups (overlapping k-mers
+                            sharing the same minimizer) needed to make a call
+                            (default 2)
+      --log FILENAME        Specify a log filename (default: stderr)
+
+`classify` can read input files compressed with `gzip`, `bzip`, and `xz`. `zstd` is not yet supported since it not yet included in the Python
+standard library.
+
+
+### download-library
+
+    k2 download-library --help
+
+    usage: k2 download-library [-h] --db PATHNAME --library LIBRARY
+                               [--assembly-source {refseq,genbank,all}]
+                               [--assembly-levels {chromosome,complete_genome,scaffold,contig} [{chromosome,complete_genome,scaffold,contig} ...]]
+                               [--has-annotation] [--protein] [--log FILENAME]
+                               [--threads THREADS]
+                               [--no-masking | --masker-threads K2MASK_THREADS]
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      --db PATHNAME         Pathname to Kraken2 database
+      --library LIBRARY, --taxid LIBRARY, --project LIBRARY, --accession LIBRARY
+                            Name of library to download
+      --assembly-source {refseq,genbank,all}
+                            Download RefSeq (GCF_) or GenBank (GCA_) genome
+                            assemblies or both (default RefSeq)
+      --assembly-levels {chromosome,complete_genome,scaffold,contig} [{chromosome,complete_genome,scaffold,contig} ...]
+                            Only return genome assemblies that have one of the
+                            specified assembly levels (default chromosome and
+                            complete genome)
+      --has-annotation      Return only annotated genome assemblies (default
+                            false)
+      --protein             Files being added are for a protein database
+      --log FILENAME        Specify a log filename (default stderr)
+      --threads THREADS     The number of threads/processes k2 uses when
+                            downloading and processing library files.
+      --no-masking          Avoid asking low-complexity sequences prior to
+                            building; masking requires k2mask or segmasker to be
+                            installed
+      --masker-threads K2MASK_THREADS
+                            Number of threads used by k2mask during masking
+                            process (default: 4)
+
+`k2` uses this mode to download files from NCBI. The `--library` option can takes the name of a:
+
+-   **genome library:** in addition to the libraries already supported `k2` adds support for
+    vertebrate<sub>other</sub>, vertebrate<sub>mammalian</sub>, mitochondrion, invertebrate, plastid RefSeq collections
+-   **genome taxon:** numerical ID or common or scientific name
+-   **genome accession:** e.g. GCF<sub>000001635.27</sub> (Mouse)
+-   **genome project ID:** bioproject identifier e.g. PRJNA31257 (Human Genome Project)
+
+When a taxid, accession or project ID is specified `k2` will leverage the [NCBI Dataset API](https://www.ncbi.nlm.nih.gov/datasets/docs/v2/api/rest-api/) to find the related accessions. Additional options
+such as `--assembly-levels`, `--has-annotation`, `--assembly-source`, can be used as filters to further narrow the accessions that
+`k2` will download.
+
+Downloads can be sped up using the `--threads` flag which will cause files to be downloaded in parallel. **Please be advised that large**
+**thread counts place a burden on the NCBI servers and can result in the client being forcefully kicked off**. Please apply discretion when
+using this flag.
+
+After the files have been downloaded `k2` will decompress files, mask the sequences if the `--no-masking` flag is not specified,
+assign taxids and finally concatenate the files into the `library.fna` or `library.faa` file. These steps also utilize
+the `--threads` flag to speed up processing. [kraken 2 v2.1.3](https://github.com/DerrickWood/kraken2/releases/tag/v2.1.3) shipped with a new multi-threaded genomic masker,
+`k2mask` that replaces NCBI's `dustmasker`. The `--masker-threads` option can be used to specify the number of threads that `k2mask` uses.
+
+
+### download-taxonomy
+
+    k2 download-taxonomy --help
+
+    usage: k2 download-taxonomy [-h] --db PATHNAME [--protein] [--skip-maps]
+                                [--log FILENAME]
+
+    optional arguments:
+      -h, --help      show this help message and exit
+      --db PATHNAME   Pathname to Kraken2 database
+      --protein       Files being added are for a protein database
+      --skip-maps     Avoids downloading accession number to taxid maps
+      --log FILENAME  Specify a log filename (default: stderr)
+
+Like `download-library` previously discussed, `download-taxonomy` has also been parallelized to download and decompress the WGS and GB
+accession to tax ID map files in parallel. However a `--threads` flag is not necessary for this mode since the number of files that will
+be downloaded is capped at 2.
+
+
+### add-to-library
+
+    k2 add-to-library --help
+
+    usage: k2 add-to-library [-h] --db PATHNAME [--threads THREADS] --file FILES
+                             [FILES ...] [--protein] [--log FILENAME]
+                             [--no-masking | --masker-threads K2MASK_THREADS]
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      --db PATHNAME         Pathname to Kraken2 database
+      --threads THREADS     The number of threads/processes k2 uses when adding
+                            library files.
+      --file FILES [FILES ...], --files FILES [FILES ...]
+                            Pathname or patterns of file(s) to be added to
+                            library. Supported pattern are as follows: ? - A
+                            question-mark is a pattern that shall match any
+                            character. * - An asterisk is a pattern that shall
+                            match multiple characters. [ - The open bracket shall
+                            introduce a pattern bracket expression. ** - will
+                            match any files and zero or more directories,
+                            subdirectories and symbolic links to directories.
+      --protein             Files being added are for a protein database
+      --log FILENAME        Specify a log filename (default: stderr)
+      --no-masking          Avoid asking low-complexity sequences prior to
+                            building; masking requires k2mask or segmasker to be
+                            installed
+      --masker-threads K2MASK_THREADS
+                            Number of threads used by k2mask during masking
+                            process (default: 4)
+
+This mode also offers a `--threads` option which comes in handy when adding a large number of files. The `--files` option takes the
+path of one or more files to be added or a file pattern that makes use of the following <a id="org1344408"></a>:
+
+-   **?:** Matches a single character
+-   **\*:** Matches zero or more characters
+-   **[:** Matches any character in the bracket
+-   **\*\*:** Matches any file or any number of directories leading up to a file
+
+When a file is added to a library `k2` will first calculate the MD5 sum of the file. The hash will be appended to the basename
+of the  `prelim_map.txt` and the `library.fna` files and `added.txt` file will be populated with the original file path and its hash.
+`k2` will also utilize the hash to skip duplicate additions. If the user removes a file that was added, `added.txt` has to be updated
+accordingly.
+
+
+### clean
+
+    k2 clean --help
+
+    usage: k2 clean [-h] --db PATHNAME [--log FILENAME] [--pattern SHELL_REGEX]
+
+    optional arguments:
+      -h, --help            show this help message and exit
+      --db PATHNAME         Pathname to Kraken2 database
+      --log FILENAME        Specify a log filename (default: stderr)
+      --pattern SHELL_REGEX
+                            Files that match this regular expression will be
+                            deleted. ? - A question-mark is a pattern that shall
+                            match any character. * - An asterisk is a pattern that
+                            shall match multiple characters. [ - The open bracket
+                            shall introduce a pattern bracket expression. ** -
+                            will match any files and zero or more directories,
+                            subdirectories and symbolic links to directories.
+
+The clean command removes unwanted files in a database. If a pattern is not specified `clean` will remove all intermediate
+files used to build the index leaving behind only the `*.k2d` files. If users wants to delete specific files the `--pattern`
+option can be specified which supports [19.1.6](#org1344408) similar to `--files` flag of `add-to-library`
 
 Kraken 2 Databases
 ==================
@@ -235,7 +528,7 @@ over the contents of the reference library:
   1. **Estimation** of the capacity needed in the Kraken 2 compact hash table.
      This uses a low-memory method to reliably estimate the number of
      minimizers present in the reference library given the selected parameters
-     _k_ and _l_.
+     $k$ and $\ell$.
   2. **Population** of the hash table (and conversion of the taxonomy to an
      internal format).  This step is a second pass over the reference library
      to find minimizers and then place them in the database.
@@ -246,8 +539,8 @@ during library downloading.)
 
 Unlike Kraken 1's build process, Kraken 2 does not perform checkpointing
 after the estimation step.  This is because the estimation step is dependent
-on the selected _k_ and _l_ values, and if the population step fails, it is
-likely because _k_ needs to be increased (reducing the overall memory
+on the selected $k$ and $\ell$ values, and if the population step fails, it is
+likely because $k$ needs to be increased (reducing the overall memory
 requirements).
 
 
@@ -269,7 +562,7 @@ The `kraken2` program allows several different options:
 * **Multithreading**: Use the `--threads NUM` switch to use multiple
     threads.
 
-* **Quick operation**: Rather than searching all _l_-mers in a sequence,
+* **Quick operation**: Rather than searching all $\ell$-mers in a sequence,
     stop classification after the first database hit; use `--quick`
     to enable this mode.
 
@@ -340,14 +633,14 @@ contain five tab-delimited fields; from left to right, they are:
 4. The length of the sequence in bp.  In the case of paired read data,
    this will be a string containing the lengths of the two sequences in
    bp, separated by a pipe character, e.g. "98|94".
-5. A space-delimited list indicating the LCA mapping of each _k_-mer in
+5. A space-delimited list indicating the LCA mapping of each $k$-mer in
    the sequence(s).  For example, "562:13 561:4 A:31 0:1 562:3" would
    indicate that:
-     - the first 13 _k_-mers mapped to taxonomy ID #562
-     - the next 4 _k_-mers mapped to taxonomy ID #561
-     - the next 31 _k_-mers contained an ambiguous nucleotide
-     - the next _k_-mer was not in the database
-     - the last 3 _k_-mers mapped to taxonomy ID #562
+     - the first 13 $k$-mers mapped to taxonomy ID #562
+     - the next 4 $k$-mers mapped to taxonomy ID #561
+     - the next 31 $k$-mers contained an ambiguous nucleotide
+     - the next $k$-mer was not in the database
+     - the last 3 $k$-mers mapped to taxonomy ID #562
 
    Note that paired read data will contain a "`|:|`" token in this list
    to indicate the end of one read and the beginning of another.
@@ -470,7 +763,6 @@ To build a custom database:
       assemblies
     - `UniVec_Core`: A subset of UniVec chosen to minimize false positive
       hits to the vector database
-    - `env_nr` and `env_nt` are no longer supported by NCBI and therefore are no longer available for download.
 
     To download and install any one of these, use the `--download-library`
     switch, e.g.:
@@ -543,25 +835,25 @@ To build a custom database:
 
    The `--threads` option is also helpful here to reduce build time.
 
-   By default, the values of _k_ and _l_ are 35 and 31, respectively (or
+   By default, the values of $k$ and $\ell$ are 35 and 31, respectively (or
    15 and 12 for protein databases).  These values can be explicitly set
-   with the `--kmer-len` and `minimizer-len` options, however.  Note that
+   with the `--kmer-len` and `--minimizer-len` options, however.  Note that
    the minimizer length must be no more than 31 for nucleotide databases,
-   and 15 for protein databases.  Additionally, the minimizer length _l_
-   must be no more than the _k_-mer length.  There is no upper bound on
-   the value of _k_, but sequences less than _k_ bp in length cannot be
+   and 15 for protein databases.  Additionally, the minimizer length $\ell$
+   must be no more than the $k$-mer length.  There is no upper bound on
+   the value of $k$, but sequences less than $k$ bp in length cannot be
    classified.
 
    Kraken 2 also utilizes a simple spaced seed approach to increase
-   accuracy.  A number _s_ < _l_/4 can be chosen, and _s_ positions
+   accuracy.  A number $s$ < $\ell$/4 can be chosen, and $s$ positions
    in the minimizer will be masked out during all comparisons.
    Masked positions are chosen to alternate from the second-to-last
-   position in the minimizer; e.g., _s_ = 5 and _l_ = 31 will result
+   position in the minimizer; e.g., $s$ = 5 and $\ell$ = 31 will result
    in masking out the 0 positions shown here:
 
        111 1111 1111 1111 1111 1101 0101 0101
 
-   By default, _s_ = 7 for nucleotide databases, and _k_ = 0 for
+   By default, $s$ = 7 for nucleotide databases, and $s$ = 0 for
    protein databases.  This can be changed using the `--minimizer-spaces`
    option along with the `--build` task of `kraken2-build`.
 
@@ -654,23 +946,23 @@ threshold.  If a label at the root of the taxonomic tree would not have
 a score exceeding the threshold, the sequence is called unclassified by
 Kraken 2 when this threshold is applied.
 
-A sequence label's score is a fraction _C_/_Q_, where _C_ is the number of
-_k_-mers mapped to LCA values in the clade rooted at the label, and _Q_ is the
-number of _k_-mers in the sequence that lack an ambiguous nucleotide (i.e.,
+A sequence label's score is a fraction $C$/$Q$, where $C$ is the number of
+$k$-mers mapped to LCA values in the clade rooted at the label, and $Q$ is the
+number of $k$-mers in the sequence that lack an ambiguous nucleotide (i.e.,
 they were queried against the database).  Consider the example of the
 LCA mappings in Kraken 2's output given earlier:
 
 "562:13 561:4 A:31 0:1 562:3" would indicate that:
 
-* the first 13 _k_-mers mapped to taxonomy ID #562
-* the next 4 _k_-mers mapped to taxonomy ID #561
-* the next 31 _k_-mers contained an ambiguous nucleotide
-* the next _k_-mer was not in the database
-* the last 3 _k_-mers mapped to taxonomy ID #562
+* the first 13 $k$-mers mapped to taxonomy ID #562
+* the next 4 $k$-mers mapped to taxonomy ID #561
+* the next 31 $k$-mers contained an ambiguous nucleotide
+* the next $k$-mer was not in the database
+* the last 3 $k$-mers mapped to taxonomy ID #562
 
 In this case, ID #561 is the parent node of #562.  Here, a label of #562
-for this sequence would have a score of _C_/_Q_ = (13+3)/(13+4+1+3) = 16/21.
-A label of #561 would have a score of _C_/_Q_ = (13+4+3)/(13+4+1+3) = 20/21.
+for this sequence would have a score of $C$/$Q$ = (13+3)/(13+4+1+3) = 16/21.
+A label of #561 would have a score of $C$/$Q$ = (13+4+3)/(13+4+1+3) = 20/21.
 If a user specified a `--confidence` threshold over 16/21, the classifier
 would adjust the original label from #562 to #561; if the threshold was
 greater than 20/21, the sequence would become unclassified.
@@ -700,8 +992,9 @@ of the database's minimizers map to a taxon in the clade rooted at
 Gammaproteobacteria.  For more information on `kraken2-inspect`'s options,
 use its `--help` option.
 
+
 Distinct minimizer count information
-=====================================
+====================================
 
 The [KrakenUniq] project extended Kraken 1 by, among other things, reporting
 an estimate of the number of distinct k-mers associated with each taxon in the
@@ -784,11 +1077,10 @@ cite that paper if you use this functionality as part of your work.
 [KrakenUniq paper]: https://genomebiology.biomedcentral.com/articles/10.1186/s13059-018-1568-0
 
 
-
 Kraken 2 Environment Variables
 ==============================
 
-The `kraken2` and `kraken2-inpsect` scripts supports the use of some
+The `kraken2` and `kraken2-inspect` scripts supports the use of some
 environment variables to help in reducing command line lengths:
 
 * **`KRAKEN2_NUM_THREADS`**: if the
