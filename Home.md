@@ -15,8 +15,6 @@ The original Kraken paper was published in Genome Biology in 2014: [Kraken: ultr
 # DOWNLOADS
 As of September 2020, we are providing pre-built Kraken 2/Bracken databases for commonly used Kraken 2 databases. For all available downloads, please refer to [https://benlangmead.github.io/aws-indexes/k2](https://benlangmead.github.io/aws-indexes/k2).
 
-Some older pre-built Kraken databases remain on the [JHU CCB FTP Site](ftp://ftp.ccb.jhu.edu/pub/data/kraken2_dbs/). However, for up-to-date databases, please use the new AWS download link above. 
-
 # Authors/Contributors
 Derrick Wood
 
